@@ -1,406 +1,358 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const track = document.getElementById('track');
-    const sections = document.querySelectorAll('.sec');
-    const wrapper = document.getElementById('wrapper');
-    const ndots = document.getElementById('ndots');
-    const avatarVideo = document.querySelector('#hero video');
-
-    if (!track || sections.length === 0) return;
-
-    let currentSection = 0;
-    let isScrolling = false;
-
-    const setSectionHeights = () => {
-        const h = window.innerHeight;
-        sections.forEach((sec, i) => {
-            sec.style.height = h + 'px';
-            // Инициализируем видимость секций: показываем только текущую
-            if (i === currentSection) {
-                sec.style.visibility = 'visible';
-            } else {
-                sec.style.visibility = 'hidden';
-            }
-        });
-    };
-    setSectionHeights();
-
-    const triggerAnimations = (index) => {
-        sections.forEach((sec, i) => {
-            const anims = sec.querySelectorAll('.anim');
-            if (i === index) {
-                anims.forEach((el, idx) => {
-                    setTimeout(() => {
-                        el.classList.add('in');
-                    }, idx * 100);
-                });
-            }
-        });
-        updateDots(index);
-    };
-
-    const scrollToSection = (index) => {
-        if (index >= 0 && index < sections.length) {
-            currentSection = index;
-            
-            // Показываем целевую секцию перед анимацией скролла
-            sections[index].style.visibility = 'visible';
-
-            // Управление воспроизведением видео-аватарки
-            if (avatarVideo) {
-                if (index === 0) {
-                    avatarVideo.play().catch(() => {});
-                } else {
-                    avatarVideo.pause();
-                }
-            }
-
-            const offset = sections[index].offsetTop;
-            track.style.transform = `translateY(-${offset}px)`;
-            triggerAnimations(currentSection);
-
-            setTimeout(() => {
-                isScrolling = false;
-                // Скрываем все неактивные секции после завершения анимации
-                sections.forEach((sec, i) => {
-                    if (i === currentSection) {
-                        sec.style.visibility = 'visible';
-                    } else {
-                        sec.style.visibility = 'hidden';
-                    }
-                });
-            }, 900);
-        } else {
-            isScrolling = false;
-        }
-    };
-
-    window.addEventListener('wheel', (e) => {
-        if (isScrolling) return;
-
-        const si = e.target.closest('.si');
-        if (si) {
-            const up = e.deltaY < 0;
-            const down = e.deltaY > 0;
-            if (down && Math.ceil(si.scrollTop + si.clientHeight) < si.scrollHeight) return;
-            if (up && si.scrollTop > 0) return;
-        }
-
-        isScrolling = true;
-        if (e.deltaY > 0) scrollToSection(currentSection + 1);
-        else scrollToSection(currentSection - 1);
-    }, { passive: true });
-
-    let startY = 0;
-    let touchTarget = null;
-    window.addEventListener('touchstart', (e) => {
-        startY = e.touches[0].clientY;
-        touchTarget = e.target;
-    }, { passive: true });
-
-    window.addEventListener('touchend', (e) => {
-        if (isScrolling) return;
-        let endY = e.changedTouches[0].clientY;
-        let diff = startY - endY;
-
-        const si = touchTarget ? touchTarget.closest('.si') : null;
-        if (si) {
-            const up = diff < 0;
-            const down = diff > 0;
-            if (down && Math.ceil(si.scrollTop + si.clientHeight) < si.scrollHeight) return;
-            if (up && si.scrollTop > 0) return;
-        }
-
-        if (Math.abs(diff) > 60) {
-            isScrolling = true;
-            if (diff > 0) scrollToSection(currentSection + 1);
-            else scrollToSection(currentSection - 1);
-        }
-    }, { passive: true });
-
-    window.addEventListener('keydown', (e) => {
-        if (isScrolling) return;
-        const si = sections[currentSection] ? sections[currentSection].querySelector('.si') : null;
-
-        if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
-            if (si && Math.ceil(si.scrollTop + si.clientHeight) < si.scrollHeight) return;
-            e.preventDefault();
-            isScrolling = true;
-            scrollToSection(currentSection + 1);
-        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-            if (si && si.scrollTop > 0) return;
-            e.preventDefault();
-            isScrolling = true;
-            scrollToSection(currentSection - 1);
-        }
-    });
-
-    if (ndots) {
-        sections.forEach((sec, i) => {
-            const dot = document.createElement('div');
-            dot.className = 'nd' + (i === 0 ? ' on' : '');
-            dot.addEventListener('click', () => {
-                if (!isScrolling) {
-                    isScrolling = true;
-                    scrollToSection(i);
-                }
-            });
-            ndots.appendChild(dot);
-        });
+'use strict';
+const $ = selector => document.querySelector(selector);
+const all = selector => document.querySelectorAll(selector);
+const storage = {
+    read(key) {
+        try { return localStorage.getItem('ramochka.' + key); }
+        catch { return null; }
+    },
+    write(key, value) {
+        try { localStorage.setItem('ramochka.' + key, value); }
+        catch { /* Private sessions can still use the page. */ }
     }
+};
 
-    function updateDots(index) {
-        if (!ndots) return;
-        const allDots = ndots.querySelectorAll('.nd');
-        allDots.forEach((d, i) => {
-            if (i === index) d.classList.add('on');
-            else d.classList.remove('on');
-        });
-    }
+function icon(element, name) {
+    element.dataset.icon = name;
+    element.style.setProperty('--icon', 'url(assets/icons/' + name + '.svg)');
+}
+all('[data-icon]').forEach(el => icon(el, el.dataset.icon));
 
-    window.addEventListener('resize', () => {
-        setSectionHeights();
-        const offset = sections[currentSection].offsetTop;
-        track.style.transition = 'none';
-        track.style.transform = `translateY(-${offset}px)`;
-        setTimeout(() => { track.style.transition = ''; }, 50);
-    });
-
-    const PARTICLE_ASSETS = {
-        winter: ["https://chat.yufic.ru/assets/winter1.png", "https://chat.yufic.ru/assets/winter2.png"],
-        spring: ["https://chat.yufic.ru/assets/spring1.png", "https://chat.yufic.ru/assets/spring2.png"],
-        summer: ["https://chat.yufic.ru/assets/summer1.png", "https://chat.yufic.ru/assets/summer2.png"],
-        autumn: ["https://chat.yufic.ru/assets/autumn1.png", "https://chat.yufic.ru/assets/autumn2.png"]
-    };
-
-    function getSeasonKey() {
-        const m = new Date().getMonth();
-        if (m === 11 || m === 0 || m === 1) return "winter";
-        if (m >= 2 && m <= 4) return "spring";
-        if (m >= 5 && m <= 7) return "summer";
-        return "autumn";
-    }
-
-    const initParticles = () => {
-        const container = document.getElementById('snow-container');
-        if (!container) return;
-        
-        const isMobile = window.innerWidth <= 768 || navigator.userAgent.match(/Android|iPhone|iPad|iPod/i);
-        const count = isMobile ? 8 : 20;
-        
-        const season = getSeasonKey();
-        const images = PARTICLE_ASSETS[season] || [];
-        if (!images.length) return;
-        const animations = [];
-
-        for (let i = 0; i < count; i++) {
-            const flake = document.createElement('div');
-            flake.className = 'snowflake';
-            const size = Math.random() * 12 + 10;
-            flake.style.width = size + 'px';
-            flake.style.height = size + 'px';
-            flake.style.left = Math.random() * 100 + 'vw';
-            flake.style.top = '-10vh';
-
-            const img = document.createElement('img');
-            img.src = images[Math.floor(Math.random() * images.length)];
-            img.style.width = '100%';
-            img.style.opacity = Math.random() * 0.2 + 0.15;
-
-            flake.appendChild(img);
-            container.appendChild(flake);
-
-            const duration = Math.random() * 15 + 15;
-            const delay = Math.random() * -30;
-
-            const anim = flake.animate([
-                { transform: `translateY(0) translateX(0) rotate(0deg)`, opacity: 0 },
-                { opacity: 0.8, offset: 0.1 },
-                { transform: `translateY(110vh) translateX(${Math.random() * 100 - 50}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
-            ], {
-                duration: duration * 1000,
-                delay: delay * 1000,
-                iterations: Infinity,
-                easing: 'linear'
-            });
-            animations.push(anim);
-        }
-
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                animations.forEach(a => { if (a.playState === 'running') a.pause(); });
-            } else {
-                animations.forEach(a => { if (a.playState === 'paused') a.play(); });
-            }
-        });
-    };
-    initParticles();
-
-    document.querySelectorAll('.btn-top').forEach(btn => {
-        btn.addEventListener('click', () => scrollToSection(0));
-    });
-
-    document.querySelectorAll('a[href^="#"]').forEach(link => {
-        link.addEventListener('click', (e) => {
-            const targetId = link.getAttribute('href').substring(1);
-            if (!targetId) return;
-            e.preventDefault();
-            const index = Array.from(sections).findIndex(s => s.id === targetId);
-            if (index !== -1) scrollToSection(index);
-        });
-    });
-
-    document.querySelectorAll('a:not([target="_blank"]):not([href^="#"]):not(.btn-top)').forEach(a => {
-        a.addEventListener('click', function (e) {
-            e.preventDefault();
-            const href = this.href;
-            document.body.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-            document.body.style.opacity = '0';
-            document.body.style.transform = 'translateY(10px)';
-            setTimeout(() => { window.location.href = href; }, 500);
-        });
-    });
-
-    // Carousel Helper
-    function setupCarousel(trackSelector, slideSelector, dotSelector, prevBtnSelector, nextBtnSelector, viewportSelector) {
-        const track = document.querySelector(trackSelector);
-        const slides = document.querySelectorAll(slideSelector);
-        const dots = document.querySelectorAll(dotSelector);
-        const prevBtn = document.querySelector(prevBtnSelector);
-        const nextBtn = document.querySelector(nextBtnSelector);
-        const viewport = document.querySelector(viewportSelector);
-
-        if (!track || slides.length === 0) return;
-
-        let currentIndex = 0;
-        const totalSlides = slides.length;
-
-        const updateCarousel = () => {
-            track.style.transform = `translateX(-${currentIndex * 100}%)`;
-            dots.forEach((dot, idx) => {
-                if (idx === currentIndex) dot.classList.add('active');
-                else dot.classList.remove('active');
-            });
-        };
-
-        const nextSlide = () => {
-            currentIndex = (currentIndex + 1) % totalSlides;
-            updateCarousel();
-        };
-
-        const prevSlide = () => {
-            currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
-            updateCarousel();
-        };
-
-        if (prevBtn) prevBtn.addEventListener('click', prevSlide);
-        if (nextBtn) nextBtn.addEventListener('click', nextSlide);
-
-        dots.forEach((dot, idx) => {
-            dot.addEventListener('click', () => {
-                currentIndex = idx;
-                updateCarousel();
-            });
-        });
-
-        let startX = 0;
-        let startY = 0;
-        let currentX = 0;
-        let currentY = 0;
-        let isDragging = false;
-        let hasMoved = false;
-
-        const getPositionX = (event) => {
-            return event.type.includes('mouse') ? event.pageX : event.touches[0].clientX;
-        };
-
-        const getPositionY = (event) => {
-            return event.type.includes('mouse') ? event.pageY : event.touches[0].clientY;
-        };
-
-        const dragStart = (event) => {
-            if (event.target.closest('.dash-carousel-arrow, .about-carousel-arrow, .links-carousel-arrow') || 
-                event.target.closest('.dash-dot, .about-dot, .links-dot') || 
-                event.target.closest('.refresh-btn, .music-icon-btn, .play-btn')) return;
-            isDragging = true;
-            hasMoved = false;
-            startX = getPositionX(event);
-            startY = getPositionY(event);
-            currentX = startX;
-            currentY = startY;
-            track.style.transition = 'none';
-        };
-
-        const dragMove = (event) => {
-            if (!isDragging) return;
-            currentX = getPositionX(event);
-            currentY = getPositionY(event);
-            const diffX = currentX - startX;
-            const diffY = currentY - startY;
-
-            if (Math.abs(diffX) > 5) {
-                hasMoved = true;
-            }
-
-            if (Math.abs(diffX) > Math.abs(diffY)) {
-                if (event.cancelable) event.preventDefault();
-            }
-
-            const translate = -currentIndex * viewport.offsetWidth + diffX;
-            track.style.transform = `translateX(${translate}px)`;
-        };
-
-        const dragEnd = () => {
-            if (!isDragging) return;
-            isDragging = false;
-            track.style.transition = 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
-
-            const diffX = currentX - startX;
-
-            if (diffX < -50) {
-                nextSlide();
-            } else if (diffX > 50) {
-                prevSlide();
-            } else {
-                updateCarousel();
-            }
-            setTimeout(() => {
-                hasMoved = false;
-            }, 50);
-            startX = 0;
-            currentX = 0;
-        };
-
-        track.addEventListener('dragstart', (e) => e.preventDefault());
-
-        track.addEventListener('click', (e) => {
-            if (hasMoved) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-        }, true);
-
-        track.addEventListener('touchstart', dragStart, { passive: false });
-        track.addEventListener('touchmove', dragMove, { passive: false });
-        track.addEventListener('touchend', dragEnd);
-
-        track.addEventListener('mousedown', dragStart);
-        window.addEventListener('mousemove', dragMove);
-        window.addEventListener('mouseup', dragEnd);
-
-        window.addEventListener('resize', () => {
-            track.style.transition = 'none';
-            updateCarousel();
-            setTimeout(() => {
-                track.style.transition = 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
-            }, 50);
-        });
-    }
-
-    // Initialize Carousels
-    setupCarousel('.about-carousel-track', '.about-slide', '.about-dot', '.about-carousel-arrow.prev', '.about-carousel-arrow.next', '.about-carousel-viewport');
-    setupCarousel('.links-carousel-track', '.links-slide', '.links-dot', '.links-carousel-arrow.prev', '.links-carousel-arrow.next', '.links-carousel-viewport');
-    setupCarousel('.dash-carousel-track', '.dash-slide', '.dash-dot', '.dash-carousel-arrow.prev', '.dash-carousel-arrow.next', '.dash-carousel-viewport');
-
-    // Initial trigger animations
-    setTimeout(() => triggerAnimations(0), 100);
+const sprites = {
+    cat: [
+        '.pp..........pp.', '.ppp........ppp.', '.pfpp......ppfp.',
+        '.pffppppppppffp.', '.pppppppppppppp.', 'pppppppppppppppp',
+        'pppppppppppppppp', 'pppkkppppppkkppp', 'pppkkppppppkkppp',
+        'pffppppkkppppffp', 'ppppppkppkpppppp', '.pppppppppppppp.',
+        '..pppppppppppp..'
+    ],
+    heart: [
+        '..fff...fff..', '.fpppf.fpppf.', 'fpwwppppppppf', 'fpwpppppppppf',
+        'fpppppppppppf', 'fppppppppppsf', '.fppppppppsf.', '..fppppppsf..',
+        '...fppppsf...', '....fppsf....', '.....fsf.....', '......f......'
+    ],
+    moon: [
+        '....ppp.....','..pppp......','.pppp.......','.ppp.....p..',
+        'pppp....ppp.','pppp.....p..','pppp........','.pppp......p',
+        '.pppppp..ppp','..ppppppppp.','...ppppppp..','.....ppp....'
+    ],
+    moth: [
+        '....p...p....','.....p.p.....','ppp..ppp..ppp','pwpp..p..ppwp',
+        '.pwwpppppwwp.','.ppppwpwpppp.','..p.ppppp.p..','..ppp.p.ppp..',
+        '.ppp..p..ppp.','.p....p....p.'
+    ]
+};
+const colors = {p:'#ff95bf',f:'#ff5398',w:'#ffecff',s:'#ce336e',k:'#291232'};
+all('[data-sprite]').forEach(canvas => {
+    const rows = sprites[canvas.dataset.sprite];
+    canvas.width = rows[0].length;
+    canvas.height = rows.length;
+    const ctx = canvas.getContext('2d');
+    rows.forEach((row, y) => [...row].forEach((key, x) => {
+        if (!colors[key]) return;
+        ctx.fillStyle = colors[key];
+        ctx.fillRect(x,y,1,1);
+    }));
 });
+
+const menu = $('#menu');
+function setMenu(open) {
+    $('header').classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', open);
+    icon(menu, open ? 'x' : 'menu');
+}
+menu.onclick = () => setMenu(menu.getAttribute('aria-expanded') === 'false');
+document.addEventListener('click', event => {
+    if (!menu.contains(event.target)) setMenu(false);
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') setMenu(false);
+});
+const sections = [...all('main > section')];
+function onScroll() {
+    $('header').classList.toggle('solid', scrollY > 30);
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
+    const current = atEnd ? sections.at(-1) : sections.findLast(el => el.getBoundingClientRect().top <= innerHeight * .36);
+    all('nav a').forEach(link => {
+        if (link.hash === '#' + current?.id) link.setAttribute('aria-current','location');
+        else link.removeAttribute('aria-current');
+    });
+}
+addEventListener('scroll', onScroll, {passive:true});
+addEventListener('resize', onScroll);
+onScroll();
+
+const clock = new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'});
+function showTime() { $('#my-time').textContent = clock.format(new Date()); }
+showTime();
+setInterval(showTime, 10000);
+
+all('[data-open]').forEach(button => {
+    button.onclick = () => {
+        const dialog = document.getElementById(button.dataset.open);
+        button.closest('dialog')?.close();
+        dialog.showModal();
+        dialog.dispatchEvent(new Event('opened'));
+    };
+});
+all('dialog').forEach(dialog => {
+    dialog.querySelector('[data-close]').onclick = () => dialog.close();
+    dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+});
+let noticeTimer;
+function notice(text) {
+    $('#notice').textContent = text;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => $('#notice').textContent = '', 3500);
+}
+$('#copy').onclick = async () => {
+    const email = $('a[href^="mailto:"]').textContent;
+    try {
+        await navigator.clipboard.writeText(email);
+        notice('Email скопійовано');
+    } catch {
+        getSelection().selectAllChildren($('a[href^="mailto:"]'));
+        notice('Виділено email для копіювання');
+    }
+};
+
+const motion = $('#motion');
+const stars = $('#stars');
+const scene = $('#scene');
+const video = $('#bg-video');
+motion.checked = storage.read('motion') === null ? !matchMedia('(prefers-reduced-motion: reduce)').matches : storage.read('motion') === 'true';
+stars.checked = storage.read('stars') !== 'false';
+scene.value = storage.read('scene') || 'city';
+function configure() {
+    document.documentElement.classList.toggle('still', !motion.checked);
+    $('.scenery').style.cssText = '';
+    video.hidden = scene.value !== 'video';
+    $('#hero').classList.toggle('video', !video.hidden);
+    $('#hero').classList.toggle('aurora', scene.value === 'aurora');
+    if (!video.hidden && motion.checked && inView) {
+        video.play().catch(() => {
+            if (!video.hidden && motion.checked && inView) notice('Не вдалося відтворити відео');
+        });
+    } else {
+        video.pause();
+        if (!video.hidden && !video.currentSrc) video.load();
+    }
+    drawSky(performance.now());
+}
+for (const input of [motion,stars,scene]) {
+    input.onchange = () => {
+        storage.write(input.id, input === scene ? scene.value : input.checked);
+        configure();
+    };
+}
+
+const sky = $('#sky');
+const ctx = sky.getContext('2d');
+let inView = true;
+let particles = [];
+let frame;
+const lights = Array.from({length:88}, () => ({
+    x: Math.random(), y: Math.random(), speed: .0005 + Math.random()*.001, size: Math.random() < .16 ? 3 : 1.6
+}));
+function drawSky(t) {
+    cancelAnimationFrame(frame);
+    ctx.clearRect(0,0,sky.width,sky.height);
+    if (!inView) return;
+    const time = motion.checked ? t : 0;
+    if (stars.checked) {
+        for (const light of lights) {
+            const x = Math.floor(light.x * sky.width);
+            const y = Math.floor((light.y * sky.height - time * light.speed * 5 % sky.height + sky.height) % sky.height);
+            ctx.globalAlpha = .45 + .36 * Math.sin(time * light.speed + light.x * 123);
+            ctx.fillStyle = light.size > 2 ? '#ff96cc' : '#ffe4ff';
+            ctx.fillRect(x,y,light.size,light.size);
+            if (light.size > 2) {
+                ctx.fillRect(x-3,y+1,9,1);
+                ctx.fillRect(x+1,y-3,1,9);
+            }
+        }
+        const trail = (time % 9200) / 1400;
+        if (trail > 0 && trail < 1) {
+            for (let i=0; i<48; i++) {
+                ctx.globalAlpha = Math.sin(trail*Math.PI) * (1-i/48);
+                ctx.fillRect(sky.width*(.49-.27*trail)+i*2, sky.height*.08+160*trail-i, 2, 2);
+            }
+        }
+    }
+    particles = particles.filter(p => t-p.time < 1350);
+    for (const p of particles) {
+        const age = (t-p.time)/1350;
+        ctx.globalAlpha = 1-age;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage($('#heart canvas'),p.x+p.dx*age,p.y+p.dy*age+220*age*age,26,24);
+    }
+    ctx.globalAlpha = 1;
+    if ((motion.checked && stars.checked) || particles.length) frame = requestAnimationFrame(drawSky);
+}
+function fitSky() {
+    sky.width = sky.clientWidth;
+    sky.height = sky.clientHeight;
+    drawSky(performance.now());
+}
+fitSky();
+addEventListener('resize',fitSky);
+new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    configure();
+}).observe($('#hero'));
+configure();
+$('#hero').onpointermove = event => {
+    if (!motion.checked || event.pointerType !== 'mouse') return;
+    $('.scenery').style.setProperty('--x', (0.5-event.clientX/innerWidth)*16+'px');
+    $('.scenery').style.setProperty('--y', (0.5-event.clientY/innerHeight)*12+'px');
+};
+$('#heart').onclick = () => {
+    if (!motion.checked) return notice('♥');
+    const rect = $('#heart').getBoundingClientRect();
+    for (let i=0; i<18; i++) particles.push({
+        x:rect.left+rect.width/2, y:rect.top+scrollY, time:performance.now(),
+        dx:Math.random()*360-180,dy:-180-Math.random()*260
+    });
+    drawSky(performance.now());
+};
+all('.work a').forEach(card => {
+    card.onpointermove = e => {
+        if (!motion.checked) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--pos', (e.clientX-rect.left)+'px '+(e.clientY-rect.top)+'px');
+    };
+});
+
+const audio = $('audio');
+const tracks = [
+    {name:'Midnight City',file:'midnight',position:'50% 60%'},
+    {name:'Sakura FM',file:'sakura',position:'86% 36%'},
+    {name:'Afterglow',file:'afterglow',position:'61% 0%'}
+];
+let index = 0;
+const volume = $('#volume');
+volume.value = storage.read('volume') ?? 60;
+audio.volume = volume.value/100;
+volume.oninput = () => {
+    audio.volume = volume.value/100;
+    storage.write('volume',volume.value);
+};
+function updatePlayer() {
+    icon($('#play'),audio.paused ? 'play' : 'pause');
+    $('#play').setAttribute('aria-label',audio.paused ? 'Відтворити' : 'Пауза');
+    all('#songs button').forEach((button,i) => {
+        button.toggleAttribute('aria-current',i===index);
+        button.lastChild.textContent = i===index && !audio.paused ? 'Ⅱ' : '▶';
+    });
+}
+function stopStream() {
+    $('#soundcloud iframe')?.remove();
+    $('#stream').hidden = false;
+}
+$('#stream').onclick = () => {
+    audio.pause();
+    const widget = document.createElement('iframe');
+    widget.src = 'https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Ffuckramochka&color=%23ff8eba&show_comments=false';
+    widget.title = 'SoundCloud · ramochka';
+    widget.width = '100%';
+    widget.height = '220';
+    $('#stream').hidden = true;
+    $('#stream').after(widget);
+};
+$('#playlist').addEventListener('close', stopStream);
+$('#soundcloud').ontoggle = () => {
+    if (!$('#soundcloud').open) stopStream();
+};
+function play() {
+    stopStream();
+    audio.play().catch(error => {
+        if (error.name !== 'AbortError') notice('Не вдалося відтворити трек');
+    });
+}
+function selectTrack(n) {
+    index = (n+tracks.length)%tracks.length;
+    const track = tracks[index];
+    $('#song').textContent = track.name;
+    $('.cover').style.backgroundPosition = track.position;
+    audio.src = 'assets/audio/'+track.file+'.mp3';
+    updatePlayer();
+    play();
+}
+tracks.forEach((track,i) => {
+    const button = document.createElement('button');
+    button.append(track.name, document.createElement('span'));
+    button.onclick = () => i===index ? $('#play').click() : selectTrack(i);
+    $('#songs').append(button);
+});
+for (const name of ['92','Гори','Улица Сталеваров','Бесполезно','Фанк','4 бурмалдинки']) {
+    const link = document.createElement('a');
+    link.textContent = (name === '4 бурмалдинки' ? '' : 'Валентин Стрыкало — ') + name;
+    link.href = 'https://soundcloud.com/search?q='+encodeURIComponent(link.textContent);
+    link.target = '_blank';
+    link.rel = 'noopener';
+    $('#favorites').append(link);
+}
+$('#play').onclick = () => audio.paused ? play() : audio.pause();
+$('#next').onclick = audio.onended = () => selectTrack(index+1);
+$('#prev').onclick = () => selectTrack(index-1);
+audio.onplay = audio.onpause = updatePlayer;
+updatePlayer();
+const seek = $('#seek');
+audio.ontimeupdate = () => {
+    seek.value = audio.duration ? audio.currentTime/audio.duration*1000 : 0;
+    seek.style.setProperty('--progress',seek.value/10+'%');
+};
+seek.oninput = () => {
+    if (Number.isFinite(audio.duration)) audio.currentTime = audio.duration*seek.value/1000;
+};
+
+async function loadStats() {
+    const target = $('#activity');
+    $('#refresh').disabled = true;
+    target.textContent = 'Завантаження…';
+    try {
+        const res = await fetch('/tg_time/index.php?api=1',{signal:AbortSignal.timeout(6000)});
+        if (!res.ok) throw Error('Offline');
+        const data = await res.json();
+        if (data.today == null || data.avg_day == null) throw Error('Missing stats');
+        target.textContent = 'Сьогодні онлайн — '+data.today+'. У середньому за день — '+data.avg_day+'.';
+    } catch {
+        target.textContent = 'Статистика Telegram зараз недоступна.';
+    } finally { $('#refresh').disabled = false; }
+}
+$('#refresh').onclick = loadStats;
+all('[data-show]').forEach(tab => {
+    tab.onclick = () => {
+        all('[data-show]').forEach(item => {
+            document.getElementById(item.dataset.show).hidden = item !== tab;
+            item.setAttribute('aria-pressed',item===tab);
+        });
+        if (tab.dataset.show==='stats' && !$('#activity').textContent) loadStats();
+    };
+});
+
+$('#flip').onclick = () => {
+    const image = $('#flip img');
+    image.src = image.src.endsWith('back.png') ? 'phones/samsung_a71_front.png' : 'phones/samsung_a71_back.png';
+};
+const phoneObserver = new IntersectionObserver(async ([entry]) => {
+    if (!entry.isIntersecting) return;
+    phoneObserver.disconnect();
+    try {
+        for (const src of ['vendor/three.min.js','phone-textures.js','phone3d.js']) {
+            await new Promise((resolve,reject) => {
+                const script = document.createElement('script');
+                script.onload = resolve;
+                script.onerror = reject;
+                script.src = 'assets/'+src;
+                document.head.append(script);
+            });
+        }
+        if (window.initPhone3D($('#phone-canvas'))) $('#flip').hidden = true;
+    } catch { /* Keep the two-sided image when WebGL or its scripts are unavailable. */ }
+},{rootMargin:'200px'});
+phoneObserver.observe($('#phone'));

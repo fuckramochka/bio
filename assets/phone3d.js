@@ -225,7 +225,7 @@
         el.addEventListener('pointercancel', endDrag);
 
         setInterval(function () {
-            if (visible && autoRotate && !dragging && document.visibilityState === 'visible') flip();
+            if (visible && autoRotate && !dragging && !document.documentElement.classList.contains('still') && document.visibilityState === 'visible') flip();
         }, 8000);
 
         function resize() {
@@ -250,6 +250,7 @@
             if (!visible || document.hidden) return;
             curY += (targetY - curY) * 0.075;
             curX += (targetX - curX) * 0.075;
+            if (document.documentElement.classList.contains('still')) t = 0;
             phone.rotation.y = curY + (dragging ? 0 : Math.sin(t * 0.0004) * 0.07);
             phone.rotation.x = curX + (dragging ? 0 : Math.sin(t * 0.0006) * 0.018);
             phone.position.y = Math.sin(t * 0.0012) * 0.055;
