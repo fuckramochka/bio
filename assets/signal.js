@@ -153,18 +153,14 @@
         display.replaceChildren();
         input.value = '';
         response.textContent = '';
-        $('#frequency').textContent = stage.freq + (stage.hint ? ' MHz' : '');
+        const isFinale = index === broadcasts.length;
+        $('#frequency').textContent = stage.freq + (isFinale ? '' : ' MHz');
         element('h3',stage.title,display);
         element('p',stage.body,display);
         if (stage.lab) labs[stage.lab](stage);
         else if (stage.grid) element('pre',stage.grid,display);
         if (stage.verse) element('blockquote',stage.verse,display);
-        if (stage.hint) {
-            const help = element('details','',display);
-            element('summary','Hint',help);
-            element('p',stage.hint,help);
-        }
-        receiver.hidden = index !== answers.length || !stage.hint;
+        receiver.hidden = index !== answers.length || isFinale;
         if (answers[index]) element('p','✓ '+answers[index],display);
         const log = $('#logbook');
         log.replaceChildren();
