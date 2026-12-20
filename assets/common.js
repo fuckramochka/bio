@@ -18,43 +18,6 @@ function icon(element, name) {
 }
 all('[data-icon]').forEach(el => icon(el, el.dataset.icon));
 
-const sprites = {
-    cat: [
-        '.pp..........pp.', '.ppp........ppp.', '.pfpp......ppfp.',
-        '.pffppppppppffp.', '.pppppppppppppp.', 'pppppppppppppppp',
-        'pppppppppppppppp', 'pppkkppppppkkppp', 'pppkkppppppkkppp',
-        'pffppppkkppppffp', 'ppppppkppkpppppp', '.pppppppppppppp.',
-        '..pppppppppppp..'
-    ],
-    heart: [
-        '..fff...fff..', '.fpppf.fpppf.', 'fpwwppppppppf', 'fpwpppppppppf',
-        'fpppppppppppf', 'fppppppppppsf', '.fppppppppsf.', '..fppppppsf..',
-        '...fppppsf...', '....fppsf....', '.....fsf.....', '......f......'
-    ],
-    moon: [
-        '....ppp.....','..pppp......','.pppp.......','.ppp.....p..',
-        'pppp....ppp.','pppp.....p..','pppp........','.pppp......p',
-        '.pppppp..ppp','..ppppppppp.','...ppppppp..','.....ppp....'
-    ],
-    moth: [
-        '....p...p....','.....p.p.....','ppp..ppp..ppp','pwpp..p..ppwp',
-        '.pwwpppppwwp.','.ppppwpwpppp.','..p.ppppp.p..','..ppp.p.ppp..',
-        '.ppp..p..ppp.','.p....p....p.'
-    ]
-};
-const colors = {p:'#ff95bf',f:'#ff5398',w:'#ffecff',s:'#ce336e',k:'#291232'};
-all('[data-sprite]').forEach(canvas => {
-    const rows = sprites[canvas.dataset.sprite];
-    canvas.width = rows[0].length;
-    canvas.height = rows.length;
-    const ctx = canvas.getContext('2d');
-    rows.forEach((row, y) => [...row].forEach((key, x) => {
-        if (!colors[key]) return;
-        ctx.fillStyle = colors[key];
-        ctx.fillRect(x,y,1,1);
-    }));
-});
-
 const menu = $('#menu');
 function setMenu(open) {
     $('header').classList.toggle('open', open);
@@ -82,8 +45,11 @@ addEventListener('scroll', onScroll, {passive:true});
 addEventListener('resize', onScroll);
 onScroll();
 
-const clock = new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'});
-function showTime() { $('#my-time').textContent = clock.format(new Date()); }
+const clock = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'});
+function showTime() {
+    const time = clock.format(new Date());
+    if ($('#my-time').textContent !== time) $('#my-time').textContent = time;
+}
 showTime();
 setInterval(showTime, 10000);
 
@@ -113,10 +79,10 @@ $('#copy').onclick = async () => {
     const email = $('a[href^="mailto:"]').textContent;
     try {
         await navigator.clipboard.writeText(email);
-        notice('Email скопійовано');
+        notice('Email copied');
     } catch {
         getSelection().selectAllChildren($('a[href^="mailto:"]'));
-        notice('Виділено email для копіювання');
+        notice('Email selected for copying');
     }
 };
 
@@ -135,7 +101,7 @@ function configure() {
     $('#hero').classList.toggle('aurora', scene.value === 'aurora');
     if (!video.hidden && motion.checked && inView) {
         video.play().catch(() => {
-            if (!video.hidden && motion.checked && inView) notice('Не вдалося відтворити відео');
+            if (!video.hidden && motion.checked && inView) notice('Video unavailable');
         });
     } else {
         video.pause();
@@ -153,45 +119,23 @@ for (const input of [motion,stars,scene]) {
 const sky = $('#sky');
 const ctx = sky.getContext('2d');
 let inView = true;
-let particles = [];
 let frame;
-const lights = Array.from({length:88}, () => ({
-    x: Math.random(), y: Math.random(), speed: .0005 + Math.random()*.001, size: Math.random() < .16 ? 3 : 1.6
+const embers = Array.from({length:75}, () => ({
+    x:Math.random(), y:Math.random(), speed:.01+Math.random()*.02, size:.5+Math.random()*1.6
 }));
 function drawSky(t) {
     cancelAnimationFrame(frame);
     ctx.clearRect(0,0,sky.width,sky.height);
-    if (!inView) return;
+    if (!inView || !stars.checked) return;
     const time = motion.checked ? t : 0;
-    if (stars.checked) {
-        for (const light of lights) {
-            const x = Math.floor(light.x * sky.width);
-            const y = Math.floor((light.y * sky.height - time * light.speed * 5 % sky.height + sky.height) % sky.height);
-            ctx.globalAlpha = .45 + .36 * Math.sin(time * light.speed + light.x * 123);
-            ctx.fillStyle = light.size > 2 ? '#ff96cc' : '#ffe4ff';
-            ctx.fillRect(x,y,light.size,light.size);
-            if (light.size > 2) {
-                ctx.fillRect(x-3,y+1,9,1);
-                ctx.fillRect(x+1,y-3,1,9);
-            }
-        }
-        const trail = (time % 9200) / 1400;
-        if (trail > 0 && trail < 1) {
-            for (let i=0; i<48; i++) {
-                ctx.globalAlpha = Math.sin(trail*Math.PI) * (1-i/48);
-                ctx.fillRect(sky.width*(.49-.27*trail)+i*2, sky.height*.08+160*trail-i, 2, 2);
-            }
-        }
+    for (const ember of embers) {
+        const x = ember.x * sky.width + Math.cos(ember.y*40+time*.0006)*20;
+        const y = (ember.y*sky.height - time*ember.speed%sky.height + sky.height)%sky.height;
+        ctx.globalAlpha = .47+.37*Math.sin(time*.002+ember.x*87);
+        ctx.fillStyle = ember.size>1.3 ? '#ee4933' : '#d3c6b4';
+        ctx.fillRect(x,y,ember.size,ember.size*1.5);
     }
-    particles = particles.filter(p => t-p.time < 1350);
-    for (const p of particles) {
-        const age = (t-p.time)/1350;
-        ctx.globalAlpha = 1-age;
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage($('#heart canvas'),p.x+p.dx*age,p.y+p.dy*age+220*age*age,26,24);
-    }
-    ctx.globalAlpha = 1;
-    if ((motion.checked && stars.checked) || particles.length) frame = requestAnimationFrame(drawSky);
+    if (motion.checked) frame = requestAnimationFrame(drawSky);
 }
 function fitSky() {
     sky.width = sky.clientWidth;
@@ -202,6 +146,7 @@ fitSky();
 addEventListener('resize',fitSky);
 new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
+    $('.scenery').classList.toggle('sleep', !inView);
     configure();
 }).observe($('#hero'));
 configure();
@@ -209,15 +154,6 @@ $('#hero').onpointermove = event => {
     if (!motion.checked || event.pointerType !== 'mouse') return;
     $('.scenery').style.setProperty('--x', (0.5-event.clientX/innerWidth)*16+'px');
     $('.scenery').style.setProperty('--y', (0.5-event.clientY/innerHeight)*12+'px');
-};
-$('#heart').onclick = () => {
-    if (!motion.checked) return notice('♥');
-    const rect = $('#heart').getBoundingClientRect();
-    for (let i=0; i<18; i++) particles.push({
-        x:rect.left+rect.width/2, y:rect.top+scrollY, time:performance.now(),
-        dx:Math.random()*360-180,dy:-180-Math.random()*260
-    });
-    drawSky(performance.now());
 };
 all('.work a').forEach(card => {
     card.onpointermove = e => {
@@ -229,9 +165,9 @@ all('.work a').forEach(card => {
 
 const audio = $('audio');
 const tracks = [
-    {name:'Midnight City',file:'midnight',position:'50% 60%'},
-    {name:'Sakura FM',file:'sakura',position:'86% 36%'},
-    {name:'Afterglow',file:'afterglow',position:'61% 0%'}
+    {name:'Midnight City',file:'midnight',color:'#9d2026'},
+    {name:'Sakura FM',file:'sakura',color:'#ae8259'},
+    {name:'Afterglow',file:'afterglow',color:'#676975'}
 ];
 let index = 0;
 const volume = $('#volume');
@@ -242,8 +178,9 @@ volume.oninput = () => {
     storage.write('volume',volume.value);
 };
 function updatePlayer() {
+    $('#player').classList.toggle('playing', !audio.paused);
     icon($('#play'),audio.paused ? 'play' : 'pause');
-    $('#play').setAttribute('aria-label',audio.paused ? 'Відтворити' : 'Пауза');
+    $('#play').setAttribute('aria-label',audio.paused ? 'Play' : 'Pause');
     all('#songs button').forEach((button,i) => {
         button.toggleAttribute('aria-current',i===index);
         button.lastChild.textContent = i===index && !audio.paused ? 'Ⅱ' : '▶';
@@ -270,14 +207,14 @@ $('#soundcloud').ontoggle = () => {
 function play() {
     stopStream();
     audio.play().catch(error => {
-        if (error.name !== 'AbortError') notice('Не вдалося відтворити трек');
+        if (error.name !== 'AbortError') notice('Track unavailable');
     });
 }
 function selectTrack(n) {
     index = (n+tracks.length)%tracks.length;
     const track = tracks[index];
     $('#song').textContent = track.name;
-    $('.cover').style.backgroundPosition = track.position;
+    $('.cover').style.setProperty('--label', track.color);
     audio.src = 'assets/audio/'+track.file+'.mp3';
     updatePlayer();
     play();
@@ -288,9 +225,9 @@ tracks.forEach((track,i) => {
     button.onclick = () => i===index ? $('#play').click() : selectTrack(i);
     $('#songs').append(button);
 });
-for (const name of ['92','Гори','Улица Сталеваров','Бесполезно','Фанк','4 бурмалдинки']) {
+for (const name of ['92','Gori','Ulitsa Stalevarov','Bespolezno','Funk','4 Burmaldinki']) {
     const link = document.createElement('a');
-    link.textContent = (name === '4 бурмалдинки' ? '' : 'Валентин Стрыкало — ') + name;
+    link.textContent = (name === '4 Burmaldinki' ? '' : 'Valentin Strykalo — ') + name;
     link.href = 'https://soundcloud.com/search?q='+encodeURIComponent(link.textContent);
     link.target = '_blank';
     link.rel = 'noopener';
@@ -313,15 +250,15 @@ seek.oninput = () => {
 async function loadStats() {
     const target = $('#activity');
     $('#refresh').disabled = true;
-    target.textContent = 'Завантаження…';
+    target.textContent = 'Loading…';
     try {
         const res = await fetch('/tg_time/index.php?api=1',{signal:AbortSignal.timeout(6000)});
         if (!res.ok) throw Error('Offline');
         const data = await res.json();
         if (data.today == null || data.avg_day == null) throw Error('Missing stats');
-        target.textContent = 'Сьогодні онлайн — '+data.today+'. У середньому за день — '+data.avg_day+'.';
+        target.textContent = 'Online today — '+data.today+'. Daily average — '+data.avg_day+'.';
     } catch {
-        target.textContent = 'Статистика Telegram зараз недоступна.';
+        target.textContent = 'Telegram stats are currently unavailable.';
     } finally { $('#refresh').disabled = false; }
 }
 $('#refresh').onclick = loadStats;
@@ -343,7 +280,7 @@ const phoneObserver = new IntersectionObserver(async ([entry]) => {
     if (!entry.isIntersecting) return;
     phoneObserver.disconnect();
     try {
-        for (const src of ['vendor/three.min.js','phone-textures.js','phone3d.js']) {
+        for (const src of ['vendor/three.min.js','phone3d.js']) {
             await new Promise((resolve,reject) => {
                 const script = document.createElement('script');
                 script.onload = resolve;

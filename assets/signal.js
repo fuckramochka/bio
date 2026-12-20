@@ -34,7 +34,7 @@
     }
 
     function aurora(activate) {
-        if (!$('#scene option[value="aurora"]')) scene.add(new Option('Сяйво','aurora'));
+        if (!$('#scene option[value="aurora"]')) scene.add(new Option('Aurora','aurora'));
         if (activate || storage.read('scene') === 'aurora') {
             scene.value = 'aurora';
             scene.onchange();
@@ -50,7 +50,7 @@
         let degrees = 0;
         function paint() {
             tiles.forEach((tile,i) => tile.classList.toggle('lit',mask.includes(i)));
-            button.textContent = degrees + '° · Повернути ↻';
+            button.textContent = degrees + '° · Rotate ↻';
         }
         button.onclick = () => {
             mask = mask.map(i => i%8*8+7-Math.floor(i/8));
@@ -73,7 +73,7 @@
                 const tile = element('button',stage.grid[i],grid);
                 function paint() {
                     tile.dataset.mark = cells[i];
-                    const state = ['порожньо','фарба','хрестик'][cells[i]];
+                    const state = ['empty','ink','cross'][cells[i]];
                     tile.setAttribute('aria-label', (y+1)+', '+(x+1)+' · '+stage.grid[i]+' · '+state);
                 }
                 tile.onclick = () => {
@@ -84,7 +84,7 @@
                 paint();
             }
         });
-        element('small','Дотик змінює позначку · фарба → хрестик → порожньо',display);
+        element('small','Tap to cycle · ink → cross → empty',display);
     }
 
     // Project each 50 ms block of the stereo PCM recording onto the 18 carrier frequencies.
@@ -121,7 +121,7 @@
         link.download = 'side.wav';
         link.className = 'text';
         const lab = element('details','',display);
-        element('summary','Аналізатор частот',lab);
+        element('summary','Spectrum analyzer',lab);
         const canvas = element('canvas','',lab);
         const status = element('small','',lab);
         const switcher = element('div','',lab);
@@ -142,7 +142,7 @@
                 buffer = await res.arrayBuffer();
                 switcher.firstChild.click();
             } catch {
-                status.textContent = 'Відкрий сайт через вебсервер або завантаж WAV для аналізу.';
+                status.textContent = 'Open the site through a web server or download the WAV to analyze it.';
             }
         };
     }
@@ -161,7 +161,7 @@
         if (stage.verse) element('blockquote',stage.verse,display);
         if (stage.hint) {
             const help = element('details','',display);
-            element('summary','Підказка',help);
+            element('summary','Hint',help);
             element('p',stage.hint,help);
         }
         receiver.hidden = index !== answers.length || !stage.hint;
@@ -169,11 +169,11 @@
         const log = $('#logbook');
         log.replaceChildren();
         if (index !== answers.length) {
-            element('button','← Поточний ефір',log).onclick = () => show(answers.length);
+            element('button','← Live signal',log).onclick = () => show(answers.length);
         }
         if (answers.length) {
             const history = element('details','',log);
-            element('summary','Журнал приймача',history);
+            element('summary','Receiver log',history);
             answers.forEach((answer,i) => {
                 element('button',stations[i].freq+' · '+answer,history).onclick = () => show(i);
             });
@@ -195,7 +195,7 @@
         await ready;
         show(answers.length);
         if (!window.crypto?.subtle) {
-            response.textContent = 'Для приймача відкрий сайт через HTTPS або localhost.';
+            response.textContent = 'The receiver requires HTTPS or localhost.';
             receiver.hidden = true;
         }
     });
@@ -207,7 +207,7 @@
         if (submit.disabled || viewed !== answers.length) return;
         const answer = input.value.toUpperCase().replace(/[\s-]/g,'');
         if (!/^[A-Z]+$/.test(answer)) {
-            response.textContent = 'Потрібні літери A–Z.';
+            response.textContent = 'Use letters A–Z.';
             return;
         }
         submit.disabled = true;
@@ -219,7 +219,7 @@
             show(answers.length);
             if (!receiver.hidden) input.focus();
         } catch (error) {
-            response.textContent = error.name === 'OperationError' ? 'Лише шум. Спробуй ще.' : 'Помилка приймача. Онови сторінку.';
+            response.textContent = error.name === 'OperationError' ? 'Just static. Try again.' : 'Receiver error. Reload the page.';
             input.select();
         } finally { submit.disabled = false; }
     };

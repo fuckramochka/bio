@@ -1,14 +1,15 @@
 <!doctype html>
-<html lang="uk">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#130c24">
-    <title>рамочка — Java, C++ і нічне місто</title>
-    <meta name="description" content="Персональна сторінка Нікіти. Проєкти для Android та Telegram, музика й контакти.">
+    <meta name="theme-color" content="#0b0a0a">
+    <title>Ramochka — Java and C++</title>
+    <meta name="description" content="Ramochka’s portfolio. Android and Telegram projects, music and contact links.">
     <link rel="icon" href="icon.png">
-    <link rel="preload" href="assets/night.webp" as="image">
+    <link rel="preload" href="assets/cologne.jpg" as="image">
     <link rel="stylesheet" href="style.css">
+    <script defer src="assets/engraving.js"></script>
     <script defer src="assets/common.js"></script>
     <script defer src="assets/stations.js"></script>
     <script defer src="assets/signal.js"></script>
@@ -16,24 +17,28 @@
 <body>
 <header>
     <div class="bar wrap">
-        <a class="brand" href="#hero"><canvas data-sprite="cat" aria-hidden="true"></canvas>ramochka</a>
-        <nav id="links" aria-label="Розділи">
-            <a href="#hero" aria-current="location">Головна</a>
-            <a href="#about">Про мене</a>
-            <a href="#projects">Проєкти</a>
-            <a href="#contact">Контакти</a>
+        <a class="brand" href="#hero" aria-label="Ramochka">R</a>
+        <nav id="links" aria-label="Sections">
+            <a href="#hero" aria-current="location">Home</a>
+            <a href="#about">About</a>
+            <a href="#projects">Projects</a>
+            <a href="#contact">Contact</a>
         </nav>
         <div class="tools">
-            <span class="kyiv"><canvas data-sprite="moon" aria-hidden="true"></canvas>Київ <time id="my-time"></time></span>
-            <button class="square" data-icon="sliders-horizontal" aria-label="Налаштування" data-open="settings"></button>
-            <button class="square" id="menu" data-icon="menu" aria-label="Меню" aria-controls="links" aria-expanded="false"></button>
+            <span class="kyiv">Kyiv, <time id="my-time"></time></span>
+            <button class="square" data-icon="sliders-horizontal" aria-label="Settings" data-open="settings"></button>
+            <button class="square" id="menu" data-icon="menu" aria-label="Menu" aria-controls="links" aria-expanded="false"></button>
         </div>
     </div>
 </header>
 <main>
-    <section id="hero" aria-label="Головна">
+    <section id="hero" aria-label="Home">
         <div class="scenery">
-            <div class="city"></div>
+            <div class="plate">
+                <canvas id="city" width="1250" height="1100"></canvas>
+                <div class="mist"></div>
+                <div class="flock" aria-hidden="true"></div>
+            </div>
             <video id="bg-video" hidden loop muted playsinline preload="none">
                 <source src="video/tall.webm" media="(max-width: 700px)" type="video/webm">
                 <source src="video/wide.webm" type="video/webm">
@@ -44,135 +49,150 @@
         </div>
         <div class="wrap stage">
             <div class="intro">
-                <p class="hello"><b>&gt;</b> Привіт, я<span class="caret">_</span></p>
-                <h1>рамочка<button id="heart" aria-label="Запустити сердечка"><canvas data-sprite="heart"></canvas></button></h1>
-                <p class="bio">Пишу на <strong>Java</strong>, вивчаю <strong>C++</strong> і роблю <a href="#yumigram">Yumigram</a>.<br> Люблю Linux, музику та нічні міста.</p>
+                <p class="hello">Java &amp; C++ Developer</p>
+                <h1>Ramochka</h1>
+                <p class="bio">I build apps for Android and Telegram.<br>Currently working on <a href="#yumigram">Yumigram</a>.</p>
                 <div class="actions">
-                    <a class="button primary" href="https://t.me/dkramochka" target="_blank" rel="noopener"><i data-icon="telegram"></i>Написати мені</a>
+                    <a class="button primary" href="https://t.me/dkramochka" target="_blank" rel="noopener"><i data-icon="telegram"></i>Message me</a>
                     <a class="button" href="https://github.com/fuckramochka" target="_blank" rel="noopener"><i data-icon="github"></i>GitHub</a>
                 </div>
             </div>
-            <button class="moth" data-open="signal" aria-label="Невідомий сигнал"><canvas data-sprite="moth"></canvas></button>
-            <a class="scroll" href="#about"><span class="mouse"></span>Гортай вниз<i data-icon="arrow-down"></i></a>
+            <button class="moth" data-open="signal" aria-label="Unknown signal"><span class="sigil" aria-hidden="true"></span></button>
+            <a class="scroll" href="#about">Scroll down<i data-icon="arrow-down"></i></a>
         </div>
     </section>
     <section id="about" class="wrap block">
         <div class="profile">
-            <img src="avatar.jpg" alt="Аватар рамочки" width="92" height="92" loading="lazy">
+            <img src="assets/pallas.jpg" alt="The raven on a bust of Pallas, engraving by Gustave Doré" loading="lazy">
             <div>
-                <h2>Про мене</h2>
-                <p>Я Нікіта, мені 15. Роблю застосунки для Android і ботів для Telegram. Зараз працюю над власним клієнтом Yumigram.</p>
+                <h2>About</h2>
+                <p>I write Java and I’m learning C++. Most of my time goes into Telegram bots and Yumigram, a custom Telegram client built with Kotlin and Rust.</p>
             </div>
         </div>
         <div class="desk">
             <div class="panel">
-                <div class="switch" aria-label="Про мене">
-                    <button aria-pressed="true" data-show="stack">Мій стек</button>
-                    <button aria-pressed="false" data-show="pc">Мій ПК</button>
-                    <button aria-pressed="false" data-show="stats">Активність</button>
+                <div class="switch" aria-label="About">
+                    <button aria-pressed="true" data-show="stack">Stack</button>
+                    <button aria-pressed="false" data-show="pc">My PC</button>
+                    <button aria-pressed="false" data-show="stats">Activity</button>
                 </div>
                 <dl id="stack">
-                    <dt>Розробка</dt><dd>Java · C++</dd>
-                    <dt>Веб</dt><dd>HTML · CSS · JS</dd>
-                    <dt>Зараз пишу</dt><dd><a href="#yumigram">Yumigram <i data-icon="arrow-up-right"></i></a></dd>
-                    <dt>Система</dt><dd>Void Linux</dd>
+                    <dt>Languages</dt><dd>Java · C++</dd>
+                    <dt>Web</dt><dd>HTML · CSS · JS</dd>
+                    <dt>In progress</dt><dd><a href="#yumigram">Yumigram <i data-icon="arrow-up-right"></i></a></dd>
+                    <dt>System</dt><dd>Void Linux</dd>
                 </dl>
                 <dl id="pc" hidden>
-                    <dt>Процесор</dt><dd>Ryzen 5 5600</dd>
-                    <dt>Відеокарта</dt><dd>RTX 4060</dd>
-                    <dt>Пам’ять</dt><dd>16 GB RAM</dd>
-                    <dt>ОС</dt><dd>Void Linux</dd>
+                    <dt>Processor</dt><dd>Ryzen 5 5600</dd>
+                    <dt>Graphics</dt><dd>RTX 4060</dd>
+                    <dt>Memory</dt><dd>16 GB RAM</dd>
+                    <dt>OS</dt><dd>Void Linux</dd>
                 </dl>
                 <div id="stats" hidden>
                     <h3>Telegram</h3>
                     <p id="activity" role="status"></p>
-                    <button class="text" id="refresh">Оновити</button>
-                    <button class="text" data-open="playlist">Мій плейлист <i data-icon="arrow-up-right"></i></button>
+                    <button class="text" id="refresh">Refresh</button>
+                    <button class="text" data-open="playlist">My playlist <i data-icon="arrow-up-right"></i></button>
                 </div>
             </div>
-            <div class="panel device" id="phone">
-                <div id="phone-canvas"><button id="flip" aria-label="Перевернути телефон"><img src="phones/samsung_a71_back.png" loading="lazy" alt="Galaxy A71"></button></div>
-                <div>
-                    <h3>Samsung<br>Galaxy A71</h3>
-                    <p>Snapdragon 730<br>6.7″ Super AMOLED+<br>4500 мА·год · 25 W<br>64 + 12 + 5 + 5 МП</p>
-                    <small><i data-icon="rotate-3d"></i>Торкнись, щоб обернути</small>
+            <div class="device" id="phone">
+                <div class="showcase">
+                    <div id="phone-canvas">
+                        <button id="flip" aria-label="Flip phone"><img src="phones/samsung_a71_front.png" loading="lazy" alt="Galaxy A71"></button>
+                    </div>
+                    <div class="angles" hidden>
+                        <button data-angle="front" aria-pressed="true">Display</button>
+                        <button data-angle="back" aria-pressed="false">Back</button>
+                        <button data-angle="lens" aria-pressed="false">Cameras</button>
+                    </div>
+                </div>
+                <div class="specs">
+                    <p class="hello">My phone</p>
+                    <h3>Samsung Galaxy A71</h3>
+                    <dl>
+                        <dt>Processor</dt><dd>Snapdragon 730</dd>
+                        <dt>Display</dt><dd>6.7″ Super AMOLED+</dd>
+                        <dt>Battery</dt><dd>4500 mAh · 25 W</dd>
+                        <dt>Cameras</dt><dd>64 + 12 + 5 + 5 MP</dd>
+                    </dl>
+                    <small><i data-icon="rotate-3d"></i><span id="rotate-tip">Tap to flip</span></small>
                 </div>
             </div>
         </div>
     </section>
     <section id="projects" class="wrap block">
-        <h2>Проєкти</h2>
+        <h2>Projects</h2>
         <div class="work">
             <a id="yumigram" href="https://github.com/fuckramochka/yumigram">
                 <span>Android · Kotlin · Rust</span><h3>Yumigram</h3>
-                <p>Клієнт Telegram із режимом невидимки, власним плеєром та інтерфейсом Material 3.</p>
+                <p>A Telegram client with Ghost Mode, a built-in media player and a Material 3 interface.</p>
             </a>
             <a href="https://github.com/fuckramochka/haruka">
                 <span>Telegram · Python</span><h3>Haruka Userbot</h3>
-                <p>Мій форк Heroku для автоматизації дій у Telegram через команди в чатах.</p>
+                <p>My fork of Heroku. Run commands in a Telegram chat to automate everyday tasks.</p>
             </a>
             <a href="https://github.com/fuckramochka/tiktokmi">
                 <span>Android · Java</span><h3>TikTok MI</h3>
-                <p>Модифікація TikTok для Android із власним оформленням і додатковими функціями.</p>
+                <p>A customized version of TikTok for Android with a new look and extra features.</p>
             </a>
             <a href="https://ramka-market.vercel.app/">
                 <span>Web</span><h3>Ramka Market</h3>
-                <p>Вітрина моїх послуг із розробки сайтів, застосунків і ботів. Тут можна глянути ціни.</p>
+                <p>My storefront for web, app and bot development services, with prices for each.</p>
             </a>
         </div>
     </section>
     <section id="contact" class="wrap block">
-        <h2>Контакти</h2>
+        <h2>Contact</h2>
         <div class="contacts">
             <a href="https://t.me/dkramochka"><i data-icon="telegram"></i>@dkramochka</a>
             <a href="https://github.com/fuckramochka"><i data-icon="github"></i>fuckramochka</a>
             <span><a href="mailto:ramochkadev@gmail.com"><i data-icon="mail"></i>ramochkadev@gmail.com</a>
-                <button data-icon="copy" id="copy" aria-label="Скопіювати email"></button></span>
+                <button data-icon="copy" id="copy" aria-label="Copy email"></button></span>
             <a href="https://soundcloud.com/fuckramochka"><i data-icon="soundcloud"></i>SoundCloud</a>
         </div>
-        <p>Мої канали <a href="https://t.me/tjvyu">Повсякденне <i data-icon="arrow-up-right"></i></a> <a href="https://t.me/oijwg">Особисте <i data-icon="arrow-up-right"></i></a></p>
-        <footer>© 2026 рамочка <button data-open="signal" aria-label="Невідомий сигнал"><canvas data-sprite="moth"></canvas></button>
-            <a href="#hero" class="square" data-icon="arrow-up" aria-label="Нагору"></a>
+        <p>My channels <a href="https://t.me/tjvyu">Daily <i data-icon="arrow-up-right"></i></a> <a href="https://t.me/oijwg">Personal <i data-icon="arrow-up-right"></i></a></p>
+        <footer>© 2026 Ramochka <button data-open="signal" aria-label="Unknown signal"><span class="sigil" aria-hidden="true"></span></button>
+            <a href="#hero" class="square" data-icon="arrow-up" aria-label="Back to top"></a>
         </footer>
     </section>
 </main>
-<aside id="player" aria-label="Музичний плеєр">
+<aside id="player" aria-label="Music player">
     <audio preload="metadata" src="assets/audio/midnight.mp3"></audio>
-    <button class="track" data-open="playlist" aria-label="Відкрити плейлист">
+    <button class="track" data-open="playlist" aria-label="Open playlist">
         <span class="cover"></span>
         <span><b id="song">Midnight City</b><small>ramochka</small></span>
     </button>
-    <button data-icon="skip-back" aria-label="Попередній трек" id="prev"></button>
-    <button data-icon="play" aria-label="Відтворити" id="play"></button>
-    <button data-icon="skip-forward" aria-label="Наступний трек" id="next"></button>
-    <input type="range" min="0" max="1000" value="0" id="seek" aria-label="Позиція у треку">
+    <button data-icon="skip-back" aria-label="Previous track" id="prev"></button>
+    <button data-icon="play" aria-label="Play" id="play"></button>
+    <button data-icon="skip-forward" aria-label="Next track" id="next"></button>
+    <input type="range" min="0" max="1000" value="0" id="seek" aria-label="Seek">
 </aside>
 <dialog id="playlist">
-    <button data-close data-icon="x" aria-label="Закрити"></button>
-    <h3>Нічне радіо</h3>
+    <button data-close data-icon="x" aria-label="Close"></button>
+    <h3>Night radio</h3>
     <div id="songs"></div>
-    <label>Гучність <input type="range" id="volume" aria-label="Гучність" value="60"></label>
+    <label>Volume <input type="range" id="volume" aria-label="Volume" value="60"></label>
     <details id="soundcloud">
-        <summary>Обране в SoundCloud</summary>
-        <button class="text" id="stream">Увімкнути плеєр SoundCloud</button>
+        <summary>SoundCloud favorites</summary>
+        <button class="text" id="stream">Load SoundCloud player</button>
         <div id="favorites"></div>
     </details>
 </dialog>
 <dialog id="settings">
-    <button data-close data-icon="x" aria-label="Закрити"></button>
-    <h3>Налаштування</h3>
-    <label>Фон <select id="scene"><option value="city">Нічне місто</option><option value="video">Аніме · відео</option></select></label>
-    <label>Рух і паралакс <input type="checkbox" id="motion"></label>
-    <label>Зоряний дощ <input type="checkbox" id="stars"></label>
-    <button class="text" data-open="playlist">Музика та гучність <i data-icon="arrow-up-right"></i></button>
+    <button data-close data-icon="x" aria-label="Close"></button>
+    <h3>Settings</h3>
+    <label>Background <select id="scene"><option value="city">Cathedral</option><option value="video">Anime video</option></select></label>
+    <label>Motion and parallax <input type="checkbox" id="motion"></label>
+    <label>Embers <input type="checkbox" id="stars"></label>
+    <button class="text" data-open="playlist">Music and volume <i data-icon="arrow-up-right"></i></button>
 </dialog>
 <dialog id="signal" aria-labelledby="call">
-    <button data-close data-icon="x" aria-label="Закрити"></button>
-    <div id="call"><canvas data-sprite="moth"></canvas> RX · <span id="frequency"></span></div>
+    <button data-close data-icon="x" aria-label="Close"></button>
+    <div id="call"><span class="sigil" aria-hidden="true"></span> RX · <span id="frequency"></span></div>
     <div id="transmission"></div>
     <form id="receiver">
-        <input id="answer" required autocomplete="off" spellcheck="false" placeholder="Відповідь" aria-label="Відповідь" maxlength="80">
-        <button class="primary" data-icon="arrow-up-right" aria-label="Передати"></button>
+        <input id="answer" required autocomplete="off" spellcheck="false" placeholder="Answer" aria-label="Answer" maxlength="80">
+        <button class="primary" data-icon="arrow-up-right" aria-label="Transmit"></button>
     </form>
     <output id="response" role="status"></output>
     <div id="logbook"></div>
